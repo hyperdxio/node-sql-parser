@@ -6,7 +6,17 @@ import { binaryToSQL } from './binary'
 import { caseToSQL } from './case'
 import { collateToSQL } from './collate'
 import { columnDefinitionToSQL, columnRefToSQL, fullTextSearchToSQL } from './column'
-import { anyValueFuncToSQL, castToSQL, extractFunToSQL, flattenFunToSQL, funcArgToSQL, funcToSQL, jsonObjectArgToSQL, lambdaToSQL, tablefuncFunToSQL } from './func'
+import {
+  anyValueFuncToSQL,
+  castToSQL,
+  extractFunToSQL,
+  flattenFunToSQL,
+  funcArgToSQL,
+  funcToSQL,
+  jsonObjectArgToSQL,
+  lambdaToSQL,
+  tablefuncFunToSQL,
+} from './func'
 import { valuesToSQL } from './insert'
 import { intervalToSQL } from './interval'
 import { jsonExprToSQL, jsonVisitorExprToSQL } from './json'
@@ -19,38 +29,38 @@ import { unionToSQL } from './union'
 import { namedWindowExprListToSQL, windowFuncToSQL } from './window'
 
 const exprToSQLConvertFn = {
-  alter             : alterExprToSQL,
-  aggr_func         : aggrToSQL,
-  any_value         : anyValueFuncToSQL,
-  window_func       : windowFuncToSQL,
-  'array'           : arrayStructExprToSQL,
-  assign            : assignToSQL,
-  binary_expr       : binaryToSQL,
-  case              : caseToSQL,
-  cast              : castToSQL,
-  collate           : collateToSQL,
-  column_ref        : columnRefToSQL,
-  column_definition : columnDefinitionToSQL,
-  datatype          : dataTypeToSQL,
-  extract           : extractFunToSQL,
-  flatten           : flattenFunToSQL,
-  fulltext_search   : fullTextSearchToSQL,
-  function          : funcToSQL,
-  lambda            : lambdaToSQL,
-  load_data         : loadDataToSQL,
-  insert            : unionToSQL,
-  interval          : intervalToSQL,
-  json              : jsonExprToSQL,
-  json_object_arg   : jsonObjectArgToSQL,
-  json_visitor      : jsonVisitorExprToSQL,
-  func_arg          : funcArgToSQL,
-  show              : showToSQL,
-  struct            : arrayStructExprToSQL,
-  tablefunc         : tablefuncFunToSQL,
-  tables            : tablesToSQL,
-  unnest            : unnestToSQL,
-  values            : valuesToSQL,
-  'window'          : namedWindowExprListToSQL,
+  alter: alterExprToSQL,
+  aggr_func: aggrToSQL,
+  any_value: anyValueFuncToSQL,
+  window_func: windowFuncToSQL,
+  array: arrayStructExprToSQL, // eslint-disable-line id-blacklist
+  assign: assignToSQL,
+  binary_expr: binaryToSQL,
+  case: caseToSQL,
+  cast: castToSQL,
+  collate: collateToSQL,
+  column_ref: columnRefToSQL,
+  column_definition: columnDefinitionToSQL,
+  datatype: dataTypeToSQL,
+  extract: extractFunToSQL,
+  flatten: flattenFunToSQL,
+  fulltext_search: fullTextSearchToSQL,
+  function: funcToSQL,
+  lambda: lambdaToSQL,
+  load_data: loadDataToSQL,
+  insert: unionToSQL,
+  interval: intervalToSQL,
+  json: jsonExprToSQL,
+  json_object_arg: jsonObjectArgToSQL,
+  json_visitor: jsonVisitorExprToSQL,
+  func_arg: funcArgToSQL,
+  show: showToSQL,
+  struct: arrayStructExprToSQL,
+  tablefunc: tablefuncFunToSQL,
+  tables: tablesToSQL,
+  unnest: unnestToSQL,
+  values: valuesToSQL,
+  window: namedWindowExprListToSQL,
 }
 
 function varToSQL(expr) {
@@ -82,7 +92,8 @@ function exprToSQL(exprOrigin) {
 
 function unaryToSQL(unarExpr) {
   const { operator, parentheses, expr } = unarExpr
-  const space = (operator === '-' || operator === '+' || operator === '~' || operator === '!') ? '' : ' '
+  const space =
+    operator === '-' || operator === '+' || operator === '~' || operator === '!' ? '' : ' '
   const str = `${operator}${space}${exprToSQL(expr)}`
   return parentheses ? `(${str})` : str
 }
@@ -111,7 +122,9 @@ exprToSQLConvertFn.unary_expr = unaryToSQL
 
 function mapObjectToSQL(mapExpr) {
   const { keyword, expr } = mapExpr
-  const exprStr = expr.map(exprItem => [literalToSQL(exprItem.key), literalToSQL(exprItem.value)].join(', ')).join(', ')
+  const exprStr = expr
+    .map(exprItem => [literalToSQL(exprItem.key), literalToSQL(exprItem.value)].join(', '))
+    .join(', ')
   return [toUpper(keyword), `[${exprStr}]`].join('')
 }
 
@@ -123,7 +136,9 @@ function orderOrPartitionByToSQL(expr, prefix) {
   const upperPrefix = toUpper(prefix)
   switch (upperPrefix) {
     case 'ORDER BY':
-      expressions = expr.map(info => [exprToSQL(info.expr), info.type || 'ASC', toUpper(info.nulls)].filter(hasVal).join(' '))
+      expressions = expr.map(info =>
+        [exprToSQL(info.expr), info.type || 'ASC', toUpper(info.nulls)].filter(hasVal).join(' ')
+      )
       break
     case 'PARTITION BY':
       expressions = expr.map(info => exprToSQL(info.expr))
@@ -135,10 +150,4 @@ function orderOrPartitionByToSQL(expr, prefix) {
   return connector(upperPrefix, expressions.join(', '))
 }
 
-export {
-  exprToSQLConvertFn,
-  exprToSQL,
-  getExprListSQL,
-  varToSQL,
-  orderOrPartitionByToSQL,
-}
+export { exprToSQLConvertFn, exprToSQL, getExprListSQL, varToSQL, orderOrPartitionByToSQL }

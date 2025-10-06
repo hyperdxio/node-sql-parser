@@ -1,0 +1,30 @@
+# Dependencies
+node_modules
+
+# Build outputs
+dist
+build
+lib
+umd
+output
+*.js.map
+
+# Coverage
+coverage
+.nyc_output
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+
+# IDE
+.vscode
+.idea
+
+# Parser generated files
+ast
+
+# Bundled files
+index.js

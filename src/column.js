@@ -20,7 +20,22 @@ import {
 function columnOffsetToSQL(column, isDual) {
   if (typeof column === 'string') return identifierToSql(column, isDual)
   const { expr, offset, suffix } = column
-  const offsetExpr = offset && offset.map(offsetItem => ['[', offsetItem.name, `${offsetItem.name ? '(' : ''}`, literalToSQL(offsetItem.value), `${offsetItem.name ? ')' : ''}`, ']'].filter(hasVal).join('')).join('')
+  const offsetExpr =
+    offset &&
+    offset
+      .map(offsetItem =>
+        [
+          '[',
+          offsetItem.name,
+          `${offsetItem.name ? '(' : ''}`,
+          literalToSQL(offsetItem.value),
+          `${offsetItem.name ? ')' : ''}`,
+          ']',
+        ]
+          .filter(hasVal)
+          .join('')
+      )
+      .join('')
   const result = [exprToSQL(expr), offsetExpr, suffix].filter(hasVal).join('')
   return result
 }
@@ -29,7 +44,9 @@ function arrayIndexToSQL(arrayIndexList) {
   if (!arrayIndexList || arrayIndexList.length === 0) return ''
   const result = []
   for (const arrayIndex of arrayIndexList) {
-    let arrayIndexStr = arrayIndex.brackets ? `[${exprToSQL(arrayIndex.index)}]` : `${arrayIndex.notation}${exprToSQL(arrayIndex.index)}`
+    let arrayIndexStr = arrayIndex.brackets
+      ? `[${exprToSQL(arrayIndex.index)}]`
+      : `${arrayIndex.notation}${exprToSQL(arrayIndex.index)}`
     if (arrayIndex.property) arrayIndexStr = `${arrayIndexStr}.${literalToSQL(arrayIndex.property)}`
     result.push(arrayIndexStr)
   }
@@ -37,11 +54,25 @@ function arrayIndexToSQL(arrayIndexList) {
 }
 function columnRefToSQL(expr) {
   const {
-    array_index, as, column, collate, db, isDual, notations = [], options, schema, table, parentheses,
-    suffix, order_by, subFields = [],
+    array_index,
+    as,
+    column,
+    collate,
+    db,
+    isDual,
+    notations = [],
+    options,
+    schema,
+    table,
+    parentheses,
+    suffix,
+    order_by,
+    subFields = [],
   } = expr
   let str = column === '*' ? '*' : columnOffsetToSQL(column, isDual)
-  const prefix = [db, schema, table].filter(hasVal).map(val => `${typeof val === 'string' ? identifierToSql(val) : exprToSQL(val)}`)
+  const prefix = [db, schema, table]
+    .filter(hasVal)
+    .map(val => `${typeof val === 'string' ? identifierToSql(val) : exprToSQL(val)}`)
   let prefixStr = prefix[0]
   if (prefixStr) {
     let i = 1
@@ -66,7 +97,7 @@ function columnRefToSQL(expr) {
 function columnDataType(definition) {
   if (!definition) return
   const { schema, dataType, length, suffix, scale, expr } = definition
-  const parentheses = length != null && true || false
+  const parentheses = (length != null && true) || false
   let result = dataTypeToSQL({ schema, dataType, length, suffix, scale, parentheses })
   if (expr) result += exprToSQL(expr)
   if (definition.array) {
@@ -80,13 +111,7 @@ function columnDataType(definition) {
 function columnReferenceDefinitionToSQL(referenceDefinition) {
   const reference = []
   if (!referenceDefinition) return reference
-  const {
-    definition,
-    keyword,
-    match,
-    table,
-    on_action: onAction,
-  } = referenceDefinition
+  const { definition, keyword, match, table, on_action: onAction } = referenceDefinition
   reference.push(toUpper(keyword))
   reference.push(tablesToSQL(table))
   reference.push(definition && `(${definition.map(col => exprToSQL(col)).join(', ')})`)
@@ -97,15 +122,27 @@ function columnReferenceDefinitionToSQL(referenceDefinition) {
 
 function generatedExpressionToSQL(generated) {
   if (!generated) return
-  const result = [toUpper(generated.value), `(${exprToSQL(generated.expr)})`, toUpper(generated.storage_type)]
+  const result = [
+    toUpper(generated.value),
+    `(${exprToSQL(generated.expr)})`,
+    toUpper(generated.storage_type),
+  ]
   return result.filter(hasVal).join(' ')
 }
 
 function columnOption(definition) {
   const columnOpt = []
   const {
-    nullable, character_set: characterSet, check, comment, constraint, collate, storage, using,
-    default_val: defaultOpt, generated,
+    nullable,
+    character_set: characterSet,
+    check,
+    comment,
+    constraint,
+    collate,
+    storage,
+    using,
+    default_val: defaultOpt,
+    generated,
     auto_increment: autoIncrement,
     unique: uniqueKey,
     primary_key: primaryKey,
@@ -113,7 +150,9 @@ function columnOption(definition) {
     reference_definition: referenceDefinition,
     generated_by_default: generateByDefault,
   } = definition
-  const nullSQL = [toUpper(nullable && nullable.action), toUpper(nullable && nullable.value)].filter(hasVal).join(' ')
+  const nullSQL = [toUpper(nullable && nullable.action), toUpper(nullable && nullable.value)]
+    .filter(hasVal)
+    .join(' ')
   if (!generated) columnOpt.push(nullSQL)
   if (defaultOpt) {
     const { type, value } = defaultOpt
@@ -124,7 +163,13 @@ function columnOption(definition) {
   columnOpt.push(constraintDefinitionToSQL(check))
   columnOpt.push(generatedExpressionToSQL(generated))
   if (generated) columnOpt.push(nullSQL)
-  columnOpt.push(autoIncrementToSQL(autoIncrement), toUpper(primaryKey), toUpper(uniqueKey), literalToSQL(generateByDefault), commentToSQL(comment))
+  columnOpt.push(
+    autoIncrementToSQL(autoIncrement),
+    toUpper(primaryKey),
+    toUpper(uniqueKey),
+    literalToSQL(generateByDefault),
+    commentToSQL(comment)
+  )
   columnOpt.push(...commonTypeValue(characterSet))
   if (database.toLowerCase() !== 'sqlite') columnOpt.push(exprToSQL(collate))
   columnOpt.push(...commonTypeValue(columnFormat))
@@ -136,7 +181,10 @@ function columnOption(definition) {
 
 function columnOrderToSQL(columnOrder) {
   const { column, collate, nulls, opclass, order_by } = columnOrder
-  const columnExpr = typeof column === 'string' ? { type: 'column_ref', table: columnOrder.table, column } : columnOrder
+  const columnExpr =
+    typeof column === 'string'
+      ? { type: 'column_ref', table: columnOrder.table, column }
+      : columnOrder
   columnExpr.collate = null
   const result = [
     exprToSQL(columnExpr),
@@ -161,13 +209,24 @@ function columnDefinitionToSQL(columnDefinition) {
 function asToSQL(asStr) {
   if (!asStr) return ''
   if (typeof asStr === 'object') return ['AS', exprToSQL(asStr)].join(' ')
-  return ['AS', /^(`?)[a-z_][0-9a-z_]*(`?)$/i.test(asStr) ? identifierToSql(asStr) : columnIdentifierToSql(asStr)].join(' ')
+  return [
+    'AS',
+    /^(`?)[a-z_][0-9a-z_]*(`?)$/i.test(asStr)
+      ? identifierToSql(asStr)
+      : columnIdentifierToSql(asStr),
+  ].join(' ')
 }
 
 function fullTextSearchToSQL(expr) {
   const { against, as, columns, match, mode } = expr
-  const matchExpr = [toUpper(match), `(${columns.map(col => columnRefToSQL(col)).join(', ')})`].join(' ')
-  const againstExpr = [toUpper(against), ['(', exprToSQL(expr.expr), mode && ` ${literalToSQL(mode)}`, ')'].filter(hasVal).join('')].join(' ')
+  const matchExpr = [
+    toUpper(match),
+    `(${columns.map(col => columnRefToSQL(col)).join(', ')})`,
+  ].join(' ')
+  const againstExpr = [
+    toUpper(against),
+    ['(', exprToSQL(expr.expr), mode && ` ${literalToSQL(mode)}`, ')'].filter(hasVal).join(''),
+  ].join(' ')
   return [matchExpr, againstExpr, asToSQL(as)].filter(hasVal).join(' ')
 }
 

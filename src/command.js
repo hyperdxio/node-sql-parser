@@ -20,7 +20,14 @@ function commonCmdToSQL(stmt) {
       clauses.push(tablesToSQL(name))
       break
     case 'trigger':
-      clauses.push([name[0].schema ? `${identifierToSql(name[0].schema)}.` : '', identifierToSql(name[0].trigger)].filter(hasVal).join(''))
+      clauses.push(
+        [
+          name[0].schema ? `${identifierToSql(name[0].schema)}.` : '',
+          identifierToSql(name[0].trigger),
+        ]
+          .filter(hasVal)
+          .join('')
+      )
       break
     case 'database':
     case 'schema':
@@ -28,13 +35,23 @@ function commonCmdToSQL(stmt) {
       clauses.push(identifierToSql(name))
       break
     case 'view':
-      clauses.push(tablesToSQL(name), stmt.options && stmt.options.map(exprToSQL).filter(hasVal).join(' '))
+      clauses.push(
+        tablesToSQL(name),
+        stmt.options && stmt.options.map(exprToSQL).filter(hasVal).join(' ')
+      )
       break
     case 'index':
-      clauses.push(columnRefToSQL(name), ...stmt.table ? ['ON', tableToSQL(stmt.table)] : [], stmt.options && stmt.options.map(exprToSQL).filter(hasVal).join(' '))
+      clauses.push(
+        columnRefToSQL(name),
+        ...(stmt.table ? ['ON', tableToSQL(stmt.table)] : []),
+        stmt.options && stmt.options.map(exprToSQL).filter(hasVal).join(' ')
+      )
       break
     case 'type':
-      clauses.push(name.map(columnRefToSQL).join(', '), stmt.options && stmt.options.map(exprToSQL).filter(hasVal).join(' '))
+      clauses.push(
+        name.map(columnRefToSQL).join(', '),
+        stmt.options && stmt.options.map(exprToSQL).filter(hasVal).join(' ')
+      )
       break
     default:
       break
@@ -60,15 +77,39 @@ function executeToSQL(stmt) {
 
 function forLoopToSQL(stmt) {
   const { type, label, target, query, stmts } = stmt
-  const sql = [label, toUpper(type), target, 'IN', multipleToSQL([query]), 'LOOP', multipleToSQL(stmts), 'END LOOP', label]
+  const sql = [
+    label,
+    toUpper(type),
+    target,
+    'IN',
+    multipleToSQL([query]),
+    'LOOP',
+    multipleToSQL(stmts),
+    'END LOOP',
+    label,
+  ]
   return sql.filter(hasVal).join(' ')
 }
 
 function raiseToSQL(stmt) {
   const { type, level, raise, using } = stmt
   const sql = [toUpper(type), toUpper(level)]
-  if (raise) sql.push([literalToSQL(raise.keyword), raise.type === 'format' && raise.expr.length > 0 && ','].filter(hasVal).join(''), raise.expr.map(exprInfo => exprToSQL(exprInfo)).join(', '))
-  if (using) sql.push(toUpper(using.type), toUpper(using.option), using.symbol, using.expr.map(exprInfo => exprToSQL(exprInfo)).join(', '))
+  if (raise) {
+    sql.push(
+      [literalToSQL(raise.keyword), raise.type === 'format' && raise.expr.length > 0 && ',']
+        .filter(hasVal)
+        .join(''),
+      raise.expr.map(exprInfo => exprToSQL(exprInfo)).join(', ')
+    )
+  }
+  if (using) {
+    sql.push(
+      toUpper(using.type),
+      toUpper(using.option),
+      using.symbol,
+      using.expr.map(exprInfo => exprToSQL(exprInfo)).join(', ')
+    )
+  }
   return sql.filter(hasVal).join(' ')
 }
 
@@ -120,7 +161,12 @@ function lockUnlockToSQL(stmt) {
     const tableInfoTemp = [tableToSQL(table)]
     if (lockType) {
       const lockKeyList = ['prefix', 'type', 'suffix']
-      tableInfoTemp.push(lockKeyList.map(key => toUpper(lockType[key])).filter(hasVal).join(' '))
+      tableInfoTemp.push(
+        lockKeyList
+          .map(key => toUpper(lockType[key]))
+          .filter(hasVal)
+          .join(' ')
+      )
     }
     tableStmt.push(tableInfoTemp.join(' '))
   }
@@ -136,25 +182,27 @@ function deallocateToSQL(stmt) {
 function declareToSQL(stmt) {
   const { type, declare, symbol } = stmt
   const result = [toUpper(type)]
-  const info = declare.map(dec => {
-    const { at, name, as, constant, datatype, not_null, prefix, definition, keyword } = dec
-    const declareInfo = [[at, name].filter(hasVal).join(''), toUpper(as), toUpper(constant)]
-    switch (keyword) {
-      case 'variable':
-        declareInfo.push(columnDataType(datatype), exprToSQL(dec.collate), toUpper(not_null))
-        if (definition) declareInfo.push(toUpper(definition.keyword), exprToSQL(definition.value))
-        break
-      case 'cursor':
-        declareInfo.push(toUpper(prefix))
-        break
-      case 'table':
-        declareInfo.push(toUpper(prefix), `(${definition.map(createDefinitionToSQL).join(', ')})`)
-        break
-      default:
-        break
-    }
-    return declareInfo.filter(hasVal).join(' ')
-  }).join(`${symbol} `)
+  const info = declare
+    .map(dec => {
+      const { at, name, as, constant, datatype, not_null, prefix, definition, keyword } = dec
+      const declareInfo = [[at, name].filter(hasVal).join(''), toUpper(as), toUpper(constant)]
+      switch (keyword) {
+        case 'variable':
+          declareInfo.push(columnDataType(datatype), exprToSQL(dec.collate), toUpper(not_null))
+          if (definition) declareInfo.push(toUpper(definition.keyword), exprToSQL(definition.value))
+          break
+        case 'cursor':
+          declareInfo.push(toUpper(prefix))
+          break
+        case 'table':
+          declareInfo.push(toUpper(prefix), `(${definition.map(createDefinitionToSQL).join(', ')})`)
+          break
+        default:
+          break
+      }
+      return declareInfo.filter(hasVal).join(' ')
+    })
+    .join(`${symbol} `)
   result.push(info)
   return result.join(' ')
 }
@@ -171,12 +219,28 @@ function ifToSQL(stmt) {
     suffix,
     type,
   } = stmt
-  const result = [toUpper(type), exprToSQL(boolExpr), literalToSQL(prefix), `${astToSQL(ifExpr.ast || ifExpr)}${semicolons[0]}`, toUpper(go)]
+  const result = [
+    toUpper(type),
+    exprToSQL(boolExpr),
+    literalToSQL(prefix),
+    `${astToSQL(ifExpr.ast || ifExpr)}${semicolons[0]}`,
+    toUpper(go),
+  ]
   if (elseifExpr) {
     result.push(
-      elseifExpr.map(
-        elseif => [toUpper(elseif.type), exprToSQL(elseif.boolean_expr), 'THEN', astToSQL(elseif.then.ast || elseif.then), elseif.semicolon].filter(hasVal).join(' ')
-      ).join(' ')
+      elseifExpr
+        .map(elseif =>
+          [
+            toUpper(elseif.type),
+            exprToSQL(elseif.boolean_expr),
+            'THEN',
+            astToSQL(elseif.then.ast || elseif.then),
+            elseif.semicolon,
+          ]
+            .filter(hasVal)
+            .join(' ')
+        )
+        .join(' ')
     )
   }
   if (elseExpr) result.push('ELSE', `${astToSQL(elseExpr.ast || elseExpr)}${semicolons[1]}`)
@@ -192,14 +256,25 @@ function grantUserOrRoleToSQL(stmt) {
 }
 
 function grantAndRevokeToSQL(stmt) {
-  const { type, grant_option_for, keyword, objects, on, to_from, user_or_roles, with: withOpt } = stmt
+  const {
+    type,
+    grant_option_for,
+    keyword,
+    objects,
+    on,
+    to_from,
+    user_or_roles,
+    with: withOpt,
+  } = stmt
   const result = [toUpper(type), literalToSQL(grant_option_for)]
-  const objStr = objects.map(obj => {
-    const { priv, columns } = obj
-    const privSQL = [exprToSQL(priv)]
-    if (columns) privSQL.push(`(${columns.map(columnRefToSQL).join(', ')})`)
-    return privSQL.join(' ')
-  }).join(', ')
+  const objStr = objects
+    .map(obj => {
+      const { priv, columns } = obj
+      const privSQL = [exprToSQL(priv)]
+      if (columns) privSQL.push(`(${columns.map(columnRefToSQL).join(', ')})`)
+      return privSQL.join(' ')
+    })
+    .join(', ')
   result.push(objStr)
   if (on) {
     result.push('ON')
@@ -207,7 +282,13 @@ function grantAndRevokeToSQL(stmt) {
       case 'priv':
         result.push(
           literalToSQL(on.object_type),
-          on.priv_level.map(privLevel => [identifierToSql(privLevel.prefix), identifierToSql(privLevel.name)].filter(hasVal).join('.')).join(', ')
+          on.priv_level
+            .map(privLevel =>
+              [identifierToSql(privLevel.prefix), identifierToSql(privLevel.name)]
+                .filter(hasVal)
+                .join('.')
+            )
+            .join(', ')
         )
         break
       case 'proxy':

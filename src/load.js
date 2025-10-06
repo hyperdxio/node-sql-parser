@@ -7,22 +7,17 @@ import { setToSQL } from './update'
 function loadDataFields(expr) {
   if (!expr) return ''
   const { keyword, terminated, enclosed, escaped } = expr
-  return [
-    toUpper(keyword),
-    literalToSQL(terminated),
-    literalToSQL(enclosed),
-    literalToSQL(escaped),
-  ].filter(hasVal).join(' ')
+  return [toUpper(keyword), literalToSQL(terminated), literalToSQL(enclosed), literalToSQL(escaped)]
+    .filter(hasVal)
+    .join(' ')
 }
 
 function loadDataLines(expr) {
   if (!expr) return ''
   const { keyword, starting, terminated } = expr
-  return [
-    toUpper(keyword),
-    literalToSQL(starting),
-    literalToSQL(terminated),
-  ].filter(hasVal).join(' ')
+  return [toUpper(keyword), literalToSQL(starting), literalToSQL(terminated)]
+    .filter(hasVal)
+    .join(' ')
 }
 
 function loadDataIgnore(expr) {
@@ -32,7 +27,20 @@ function loadDataIgnore(expr) {
 }
 function loadDataToSQL(expr) {
   if (!expr) return ''
-  const { mode, local, file, replace_ignore, table, partition, character_set, column, fields, lines, set, ignore } = expr
+  const {
+    mode,
+    local,
+    file,
+    replace_ignore,
+    table,
+    partition,
+    character_set,
+    column,
+    fields,
+    lines,
+    set,
+    ignore,
+  } = expr
   const result = [
     'LOAD DATA',
     toUpper(mode),
@@ -53,6 +61,4 @@ function loadDataToSQL(expr) {
   return result.filter(hasVal).join(' ')
 }
 
-export {
-  loadDataToSQL,
-}
+export { loadDataToSQL }

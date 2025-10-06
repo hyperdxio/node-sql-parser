@@ -52,7 +52,10 @@ function forValueItemToSQL(stmt) {
       result.push('IN', `(${exprToSQL(stmt.in)})`)
       break
     case 'with':
-      result.push('WITH', `(MODULUS ${literalToSQL(stmt.modulus)}, REMAINDER ${literalToSQL(stmt.remainder)})`)
+      result.push(
+        'WITH',
+        `(MODULUS ${literalToSQL(stmt.modulus)}, REMAINDER ${literalToSQL(stmt.remainder)})`
+      )
       break
   }
   return result.filter(hasVal).join(' ')
@@ -60,14 +63,24 @@ function forValueItemToSQL(stmt) {
 
 function createTablePartitionOfToSQL(stmt) {
   const { keyword, table, for_values: forValues, tablespace } = stmt
-  const result = [toUpper(keyword), tableToSQL(table), toUpper(forValues.keyword), forValueItemToSQL(forValues.expr)]
+  const result = [
+    toUpper(keyword),
+    tableToSQL(table),
+    toUpper(forValues.keyword),
+    forValueItemToSQL(forValues.expr),
+  ]
   if (tablespace) result.push('TABLESPACE', literalToSQL(tablespace))
   return result.filter(hasVal).join(' ')
 }
 
 function createTableToSQL(stmt) {
   const {
-    type, keyword, table, like, as, temporary,
+    type,
+    keyword,
+    table,
+    like,
+    as,
+    temporary,
     if_not_exists: ifNotExists,
     create_definitions: createDefinition,
     table_options: tableOptions,
@@ -78,14 +91,27 @@ function createTableToSQL(stmt) {
     unlogged: unLogged,
     with: withExpr,
   } = stmt
-  const sql = [toUpper(type), toUpper(orReplace), toUpper(temporary), toUpper(unLogged), toUpper(keyword), toUpper(ifNotExists), tablesToSQL(table)]
+  const sql = [
+    toUpper(type),
+    toUpper(orReplace),
+    toUpper(temporary),
+    toUpper(unLogged),
+    toUpper(keyword),
+    toUpper(ifNotExists),
+    tablesToSQL(table),
+  ]
   if (like) {
     const { type: likeType, table: likeTable } = like
     const likeTableName = tablesToSQL(likeTable)
     sql.push(toUpper(likeType), likeTableName)
     return sql.filter(hasVal).join(' ')
   }
-  if (partitionOf) return sql.concat([createTablePartitionOfToSQL(partitionOf)]).filter(hasVal).join(' ')
+  if (partitionOf) {
+    return sql
+      .concat([createTablePartitionOfToSQL(partitionOf)])
+      .filter(hasVal)
+      .join(' ')
+  }
   if (createDefinition) sql.push(`(${createDefinition.map(createDefinitionToSQL).join(', ')})`)
   if (tableOptions) {
     const { database } = getParserOpt()
@@ -93,7 +119,15 @@ function createTableToSQL(stmt) {
     sql.push(tableOptions.map(tableOptionToSQL).join(symbol))
   }
   if (withExpr) {
-    const withSQL = withExpr.map(withExprItem => [literalToSQL(withExprItem.keyword), toUpper(withExprItem.symbol), literalToSQL(withExprItem.value)].join(' ')).join(', ')
+    const withSQL = withExpr
+      .map(withExprItem =>
+        [
+          literalToSQL(withExprItem.keyword),
+          toUpper(withExprItem.symbol),
+          literalToSQL(withExprItem.value),
+        ].join(' ')
+      )
+      .join(', ')
     sql.push(`WITH (${withSQL})`)
   }
   sql.push(toUpper(ignoreReplace), toUpper(as))
@@ -103,15 +137,27 @@ function createTableToSQL(stmt) {
 
 function createTriggerToSQL(stmt) {
   const {
-    definer, for_each: forEach, keyword,
+    definer,
+    for_each: forEach,
+    keyword,
     execute: triggerBody,
-    type, table, if_not_exists: ife,
-    temporary, trigger, events: triggerEvents,
-    order: triggerOrder, time: triggerTime, when,
+    type,
+    table,
+    if_not_exists: ife,
+    temporary,
+    trigger,
+    events: triggerEvents,
+    order: triggerOrder,
+    time: triggerTime,
+    when,
   } = stmt
   const sql = [
-    toUpper(type), toUpper(temporary), exprToSQL(definer), toUpper(keyword),
-    toUpper(ife), tableToSQL(trigger),
+    toUpper(type),
+    toUpper(temporary),
+    exprToSQL(definer),
+    toUpper(keyword),
+    toUpper(ife),
+    tableToSQL(trigger),
     toUpper(triggerTime),
     triggerEvents.map(event => {
       const eventStr = [toUpper(event.keyword)]
@@ -119,7 +165,10 @@ function createTriggerToSQL(stmt) {
       if (args) eventStr.push(toUpper(args.keyword), args.columns.map(columnRefToSQL).join(', '))
       return eventStr.join(' ')
     }),
-    'ON', tableToSQL(table), toUpper(forEach && forEach.keyword), toUpper(forEach && forEach.args),
+    'ON',
+    tableToSQL(table),
+    toUpper(forEach && forEach.keyword),
+    toUpper(forEach && forEach.args),
     triggerOrder && `${toUpper(triggerOrder.keyword)} ${identifierToSql(triggerOrder.trigger)}`,
     commonOptionConnector('WHEN', exprToSQL, when),
     toUpper(triggerBody.prefix),
@@ -138,17 +187,28 @@ function createTriggerToSQL(stmt) {
 
 function createConstraintTriggerToSQL(stmt) {
   const {
-    constraint, constraint_kw: constraintKw,
+    constraint,
+    constraint_kw: constraintKw,
     deferrable,
-    events, execute,
-    for_each: forEach, from,
+    events,
+    execute,
+    for_each: forEach,
+    from,
     location,
     keyword,
     or,
-    type, table,
+    type,
+    table,
     when,
   } = stmt
-  const sql = [toUpper(type), toUpper(or), toUpper(constraintKw), toUpper(keyword), identifierToSql(constraint), toUpper(location)]
+  const sql = [
+    toUpper(type),
+    toUpper(or),
+    toUpper(constraintKw),
+    toUpper(keyword),
+    identifierToSql(constraint),
+    toUpper(location),
+  ]
   const event = triggerEventToSQL(events)
   sql.push(event, 'ON', tableToSQL(table))
   if (from) sql.push('FROM', tableToSQL(from))
@@ -160,8 +220,14 @@ function createConstraintTriggerToSQL(stmt) {
 
 function createExtensionToSQL(stmt) {
   const {
-    extension, from, if_not_exists: ifNotExists,
-    keyword, schema, type, with: withName, version,
+    extension,
+    from,
+    if_not_exists: ifNotExists,
+    keyword,
+    schema,
+    type,
+    with: withName,
+    version,
   } = stmt
   const sql = [
     toUpper(type),
@@ -178,20 +244,53 @@ function createExtensionToSQL(stmt) {
 
 function createIndexToSQL(stmt) {
   const {
-    concurrently, filestream_on: fileStream, keyword, if_not_exists: ifNotExists, include, index_columns: indexColumns,
-    index_type: indexType, index_using: indexUsing, index, on, index_options: indexOpt, algorithm_option: algorithmOpt, lock_option: lockOpt, on_kw: onKw, table, tablespace, type, where,
-    with: withExpr, with_before_where: withBeforeWhere,
+    concurrently,
+    filestream_on: fileStream,
+    keyword,
+    if_not_exists: ifNotExists,
+    include,
+    index_columns: indexColumns,
+    index_type: indexType,
+    index_using: indexUsing,
+    index,
+    on,
+    index_options: indexOpt,
+    algorithm_option: algorithmOpt,
+    lock_option: lockOpt,
+    on_kw: onKw,
+    table,
+    tablespace,
+    type,
+    where,
+    with: withExpr,
+    with_before_where: withBeforeWhere,
   } = stmt
   const withIndexOpt = withExpr && `WITH (${indexOptionListToSQL(withExpr).join(', ')})`
-  const includeColumns = include && `${toUpper(include.keyword)} (${include.columns.map(col => (typeof col === 'string' ? identifierToSql(col) : exprToSQL(col))).join(', ')})`
+  const includeColumns =
+    include &&
+    `${toUpper(include.keyword)} (${include.columns.map(col => (typeof col === 'string' ? identifierToSql(col) : exprToSQL(col))).join(', ')})`
   let indexName = index
   if (index) {
-    indexName = typeof index === 'string' ? identifierToSql(index) : [identifierToSql(index.schema), identifierToSql(index.name)].filter(hasVal).join('.')
+    indexName =
+      typeof index === 'string'
+        ? identifierToSql(index)
+        : [identifierToSql(index.schema), identifierToSql(index.name)].filter(hasVal).join('.')
   }
   const sql = [
-    toUpper(type), toUpper(indexType), toUpper(keyword), toUpper(ifNotExists), toUpper(concurrently),
-    indexName, toUpper(onKw), tableToSQL(table), ...indexTypeToSQL(indexUsing),
-    `(${columnOrderListToSQL(indexColumns)})`, includeColumns, indexOptionListToSQL(indexOpt).join(' '), alterExprToSQL(algorithmOpt), alterExprToSQL(lockOpt),
+    toUpper(type),
+    toUpper(indexType),
+    toUpper(keyword),
+    toUpper(ifNotExists),
+    toUpper(concurrently),
+    indexName,
+    toUpper(onKw),
+    tableToSQL(table),
+    ...indexTypeToSQL(indexUsing),
+    `(${columnOrderListToSQL(indexColumns)})`,
+    includeColumns,
+    indexOptionListToSQL(indexOpt).join(' '),
+    alterExprToSQL(algorithmOpt),
+    alterExprToSQL(lockOpt),
     commonOptionConnector('TABLESPACE', literalToSQL, tablespace),
   ]
   if (withBeforeWhere) {
@@ -199,13 +298,19 @@ function createIndexToSQL(stmt) {
   } else {
     sql.push(commonOptionConnector('WHERE', exprToSQL, where), withIndexOpt)
   }
-  sql.push(commonOptionConnector('ON', exprToSQL, on), commonOptionConnector('FILESTREAM_ON', literalToSQL, fileStream))
+  sql.push(
+    commonOptionConnector('ON', exprToSQL, on),
+    commonOptionConnector('FILESTREAM_ON', literalToSQL, fileStream)
+  )
   return sql.filter(hasVal).join(' ')
 }
 
 function createSequenceToSQL(stmt) {
   const {
-    type, keyword, sequence, temporary,
+    type,
+    keyword,
+    sequence,
+    temporary,
     if_not_exists: ifNotExists,
     create_definitions: createDefinition,
   } = stmt
@@ -222,31 +327,40 @@ function createSequenceToSQL(stmt) {
 
 function createDatabaseOrSchemaToSQL(stmt) {
   const {
-    type, keyword, replace,
+    type,
+    keyword,
+    replace,
     if_not_exists: ifNotExists,
     create_definitions: createDefinition,
   } = stmt
   const { db, schema } = stmt[keyword]
   const name = [literalToSQL(db), schema.map(literalToSQL).join('.')].filter(hasVal).join('.')
-  const sql = [
-    toUpper(type),
-    toUpper(replace),
-    toUpper(keyword),
-    toUpper(ifNotExists),
-    name,
-  ]
+  const sql = [toUpper(type), toUpper(replace), toUpper(keyword), toUpper(ifNotExists), name]
   if (createDefinition) sql.push(createDefinition.map(tableOptionToSQL).join(' '))
   return sql.filter(hasVal).join(' ')
 }
 
 function createViewToSQL(stmt) {
   const {
-    algorithm, columns, definer, if_not_exists: ifNotExists, keyword,
-    recursive, replace, select, sql_security: sqlSecurity,
-    temporary, type, view, with: withClause, with_options: withOptions,
+    algorithm,
+    columns,
+    definer,
+    if_not_exists: ifNotExists,
+    keyword,
+    recursive,
+    replace,
+    select,
+    sql_security: sqlSecurity,
+    temporary,
+    type,
+    view,
+    with: withClause,
+    with_options: withOptions,
   } = stmt
   const { db, schema, view: name } = view
-  const viewName = [identifierToSql(db), identifierToSql(schema), identifierToSql(name)].filter(hasVal).join('.')
+  const viewName = [identifierToSql(db), identifierToSql(schema), identifierToSql(name)]
+    .filter(hasVal)
+    .join('.')
   const sql = [
     toUpper(type),
     toUpper(replace),
@@ -259,7 +373,11 @@ function createViewToSQL(stmt) {
     toUpper(ifNotExists),
     viewName,
     columns && `(${columns.map(columnIdentifierToSql).join(', ')})`,
-    withOptions && ['WITH', `(${withOptions.map(withOpt => commonTypeValue(withOpt).join(' ')).join(', ')})`].join(' '),
+    withOptions &&
+      [
+        'WITH',
+        `(${withOptions.map(withOpt => commonTypeValue(withOpt).join(' ')).join(', ')})`,
+      ].join(' '),
     'AS',
     unionToSQL(select),
     toUpper(withClause),
@@ -268,10 +386,7 @@ function createViewToSQL(stmt) {
 }
 
 function createDomainToSQL(stmt) {
-  const {
-    as, domain, type, keyword, target,
-    create_definitions: createDefinition,
-  } = stmt
+  const { as, domain, type, keyword, target, create_definitions: createDefinition } = stmt
   const sql = [
     toUpper(type),
     toUpper(keyword),
@@ -327,7 +442,9 @@ function createTypeToSQL(stmt) {
 
 function createFunctionReturnsOptToSQL(stmt) {
   if (stmt.dataType) return dataTypeToSQL(stmt)
-  return [identifierToSql(stmt.db), identifierToSql(stmt.schema), identifierToSql(stmt.table)].filter(hasVal).join('.')
+  return [identifierToSql(stmt.db), identifierToSql(stmt.schema), identifierToSql(stmt.table)]
+    .filter(hasVal)
+    .join('.')
 }
 
 function createFunctionReturnsToSQL(stmt) {
@@ -335,7 +452,9 @@ function createFunctionReturnsToSQL(stmt) {
   const sql = [
     toUpper(type),
     toUpper(keyword),
-    Array.isArray(expr) ? `(${expr.map(columnDefinitionToSQL).join(', ')})` : createFunctionReturnsOptToSQL(expr),
+    Array.isArray(expr)
+      ? `(${expr.map(columnDefinitionToSQL).join(', ')})`
+      : createFunctionReturnsOptToSQL(expr),
   ]
   return sql.filter(hasVal).join(' ')
 }
@@ -343,9 +462,26 @@ function createFunctionOptionToSQL(stmt) {
   const { type } = stmt
   switch (type) {
     case 'as':
-      return [toUpper(type), stmt.symbol, unionToSQL(stmt.declare), toUpper(stmt.begin), multipleToSQL(stmt.expr), toUpper(stmt.end), stmt.symbol].filter(hasVal).join(' ')
+      return [
+        toUpper(type),
+        stmt.symbol,
+        unionToSQL(stmt.declare),
+        toUpper(stmt.begin),
+        multipleToSQL(stmt.expr),
+        toUpper(stmt.end),
+        stmt.symbol,
+      ]
+        .filter(hasVal)
+        .join(' ')
     case 'set':
-      return [toUpper(type), stmt.parameter, toUpper(stmt.value && stmt.value.prefix), stmt.value && stmt.value.expr.map(exprToSQL).join(', ')].filter(hasVal).join(' ')
+      return [
+        toUpper(type),
+        stmt.parameter,
+        toUpper(stmt.value && stmt.value.prefix),
+        stmt.value && stmt.value.expr.map(exprToSQL).join(', '),
+      ]
+        .filter(hasVal)
+        .join(' ')
     case 'return':
       return [toUpper(type), exprToSQL(stmt.expr)].filter(hasVal).join(' ')
     default:
@@ -355,9 +491,16 @@ function createFunctionOptionToSQL(stmt) {
 function createFunctionToSQL(stmt) {
   const { type, replace, keyword, name, args, returns, options, last } = stmt
   const sql = [toUpper(type), toUpper(replace), toUpper(keyword)]
-  const functionName = [literalToSQL(name.schema), name.name.map(literalToSQL).join('.')].filter(hasVal).join('.')
+  const functionName = [literalToSQL(name.schema), name.name.map(literalToSQL).join('.')]
+    .filter(hasVal)
+    .join('.')
   const argsSQL = args.map(alterArgsToSQL).filter(hasVal).join(', ')
-  sql.push(`${functionName}(${argsSQL})`, createFunctionReturnsToSQL(returns), options.map(createFunctionOptionToSQL).join(' '), last)
+  sql.push(
+    `${functionName}(${argsSQL})`,
+    createFunctionReturnsToSQL(returns),
+    options.map(createFunctionOptionToSQL).join(' '),
+    last
+  )
   return sql.filter(hasVal).join(' ')
 }
 
@@ -388,25 +531,54 @@ function createAggregateToSQL(stmt) {
 }
 function createUserToSQL(stmt) {
   const {
-    attribute, comment, default_role: defaultRole, if_not_exists: ifNotExists, keyword, lock_option: lockOption,
-    password_options: passwordOptions, require: requireOption, resource_options: resourceOptions, type, user,
+    attribute,
+    comment,
+    default_role: defaultRole,
+    if_not_exists: ifNotExists,
+    keyword,
+    lock_option: lockOption,
+    password_options: passwordOptions,
+    require: requireOption,
+    resource_options: resourceOptions,
+    type,
+    user,
   } = stmt
-  const userAuthOptions = user.map(userAuthOption => {
-    const { user: userInfo, auth_option } = userAuthOption
-    const result = [grantUserOrRoleToSQL(userInfo)]
-    if (auth_option) result.push(toUpper(auth_option.keyword), auth_option.auth_plugin, literalToSQL(auth_option.value))
-    return result.filter(hasVal).join(' ')
-  }).join(', ')
-  const sql = [
-    toUpper(type),
-    toUpper(keyword),
-    toUpper(ifNotExists),
-    userAuthOptions,
-  ]
-  if (defaultRole) sql.push(toUpper(defaultRole.keyword), defaultRole.value.map(grantUserOrRoleToSQL).join(', '))
-  sql.push(commonOptionConnector(requireOption && requireOption.keyword, exprToSQL, requireOption && requireOption.value))
-  if (resourceOptions) sql.push(toUpper(resourceOptions.keyword), resourceOptions.value.map(resourceOption => exprToSQL(resourceOption)).join(' '))
-  if (passwordOptions) passwordOptions.forEach(passwordOption => sql.push(commonOptionConnector(passwordOption.keyword, exprToSQL, passwordOption.value)))
+  const userAuthOptions = user
+    .map(userAuthOption => {
+      const { user: userInfo, auth_option } = userAuthOption
+      const result = [grantUserOrRoleToSQL(userInfo)]
+      if (auth_option) {
+        result.push(
+          toUpper(auth_option.keyword),
+          auth_option.auth_plugin,
+          literalToSQL(auth_option.value)
+        )
+      }
+      return result.filter(hasVal).join(' ')
+    })
+    .join(', ')
+  const sql = [toUpper(type), toUpper(keyword), toUpper(ifNotExists), userAuthOptions]
+  if (defaultRole) {
+    sql.push(toUpper(defaultRole.keyword), defaultRole.value.map(grantUserOrRoleToSQL).join(', '))
+  }
+  sql.push(
+    commonOptionConnector(
+      requireOption && requireOption.keyword,
+      exprToSQL,
+      requireOption && requireOption.value
+    )
+  )
+  if (resourceOptions) {
+    sql.push(
+      toUpper(resourceOptions.keyword),
+      resourceOptions.value.map(resourceOption => exprToSQL(resourceOption)).join(' ')
+    )
+  }
+  if (passwordOptions) {
+    passwordOptions.forEach(passwordOption =>
+      sql.push(commonOptionConnector(passwordOption.keyword, exprToSQL, passwordOption.value))
+    )
+  }
   sql.push(literalToSQL(lockOption), commentToSQL(comment), literalToSQL(attribute))
   return sql.filter(hasVal).join(' ')
 }
@@ -421,7 +593,10 @@ function createToSQL(stmt) {
       sql = createTableToSQL(stmt)
       break
     case 'trigger':
-      sql = stmt.resource === 'constraint' ? createConstraintTriggerToSQL(stmt) : createTriggerToSQL(stmt)
+      sql =
+        stmt.resource === 'constraint'
+          ? createConstraintTriggerToSQL(stmt)
+          : createTriggerToSQL(stmt)
       break
     case 'extension':
       sql = createExtensionToSQL(stmt)
@@ -457,7 +632,4 @@ function createToSQL(stmt) {
   return sql
 }
 
-export {
-  createToSQL,
-  createDefinitionToSQL,
-}
+export { createToSQL, createDefinitionToSQL }

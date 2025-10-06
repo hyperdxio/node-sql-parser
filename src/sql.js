@@ -1,10 +1,45 @@
 import { unionToSQL, multipleToSQL } from './union'
 
-const supportedTypes = ['analyze', 'attach', 'select', 'deallocate', 'delete', 'exec', 'update', 'insert', 'drop', 'rename', 'truncate', 'call', 'desc', 'use', 'alter', 'set', 'create', 'lock', 'unlock', 'declare', 'show', 'replace', 'if', 'grant', 'revoke', 'proc', 'raise', 'execute', 'transaction', 'explain', 'comment', 'load_data']
+const supportedTypes = [
+  'analyze',
+  'attach',
+  'select',
+  'deallocate',
+  'delete',
+  'exec',
+  'update',
+  'insert',
+  'drop',
+  'rename',
+  'truncate',
+  'call',
+  'desc',
+  'use',
+  'alter',
+  'set',
+  'create',
+  'lock',
+  'unlock',
+  'declare',
+  'show',
+  'replace',
+  'if',
+  'grant',
+  'revoke',
+  'proc',
+  'raise',
+  'execute',
+  'transaction',
+  'explain',
+  'comment',
+  'load_data',
+]
 
 function checkSupported(expr) {
   const ast = expr && expr.ast ? expr.ast : expr
-  if (!supportedTypes.includes(ast.type)) throw new Error(`${ast.type} statements not supported at the moment`)
+  if (!supportedTypes.includes(ast.type)) {
+    throw new Error(`${ast.type} statements not supported at the moment`)
+  }
 }
 
 function toSQL(ast) {

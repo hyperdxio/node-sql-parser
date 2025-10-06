@@ -4,12 +4,14 @@ import { tableToSQL, tablesToSQL } from './tables'
 import { commonOptionConnector, hasVal, literalToSQL, toUpper } from './util'
 
 function showEventToSQL(showEventExpr) {
-  const { in: inClause, from , limit } = showEventExpr
+  const { in: inClause, from, limit } = showEventExpr
   return [
     commonOptionConnector('IN', literalToSQL, inClause && inClause.right),
     commonOptionConnector('FROM', tablesToSQL, from),
     limitToSQL(limit),
-  ].filter(hasVal).join(' ')
+  ]
+    .filter(hasVal)
+    .join(' ')
 }
 
 function showLikeAndWhereToSQL(showCharacterSetExpr) {
@@ -26,7 +28,14 @@ function showGrantsForUser(showGrantsForExpr) {
   const { user, host, role_list } = forExpr
   let userAndHost = `'${user}'`
   if (host) userAndHost += `@'${host}'`
-  return ['FOR', userAndHost, role_list && 'USING', role_list && role_list.map(role => `'${role}'`).join(', ')].filter(hasVal).join(' ')
+  return [
+    'FOR',
+    userAndHost,
+    role_list && 'USING',
+    role_list && role_list.map(role => `'${role}'`).join(', '),
+  ]
+    .filter(hasVal)
+    .join(' ')
 }
 
 function showToSQL(showExpr) {
@@ -62,6 +71,4 @@ function showToSQL(showExpr) {
   return ['SHOW', toUpper(keyword), toUpper(suffix), str].filter(hasVal).join(' ')
 }
 
-export {
-  showToSQL,
-}
+export { showToSQL }

@@ -2,15 +2,15 @@ const { expect } = require('chai')
 const Parser = require('../src/parser').default
 
 describe('SHOW COMMAND', () => {
-  const parser = new Parser();
+  const parser = new Parser()
 
   function getParsedSql(sql, opt) {
-      const ast = parser.astify(sql, opt);
-      return parser.sqlify(ast, opt);
+    const ast = parser.astify(sql, opt)
+    return parser.sqlify(ast, opt)
   }
 
   it('should parse show logs', () => {
-    ['BINARY', 'MASTER'].forEach(type => {
+    ;['BINARY', 'MASTER'].forEach(type => {
       const sql = `SHOW ${type} LOGS`
       expect(getParsedSql(sql)).to.be.equal(sql)
     })
@@ -27,9 +27,8 @@ describe('SHOW COMMAND', () => {
     expect(getParsedSql(sql)).to.be.equal(`${prefix} IN 'abc' FROM \`def\` LIMIT 0, 10`)
     sql = `${prefix} from def limit 0,10`
     expect(getParsedSql(sql)).to.be.equal(`${prefix} FROM \`def\` LIMIT 0, 10`)
-  });
-
-  ['CHARACTER SET', 'COLLATION'].forEach(type => {
+  })
+  ;['CHARACTER SET', 'COLLATION'].forEach(type => {
     it(`should parse show ${type.toLowerCase()}`, () => {
       const prefix = `SHOW ${type}`
       expect(getParsedSql(prefix)).to.be.equal(prefix)

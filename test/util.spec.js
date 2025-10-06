@@ -25,22 +25,26 @@ describe('util function test', () => {
       left: { type: 'left' },
       right: {
         type: 'number',
-        value: 2
-      }
+        value: 2,
+      },
     })
   })
 
   it('should sqlify when type if boolean has parentheses', () => {
-    expect(literalToSQL({ type: 'boolean', parentheses: true , value: 1 })).to.equal('(TRUE)')
+    expect(literalToSQL({ type: 'boolean', parentheses: true, value: 1 })).to.equal('(TRUE)')
   })
 
   it('should comment with symbol', () => {
-    const comment = commentToSQL({ keyword: 'comment', value: { type: 'string', value: '123'}, symbol: '='})
+    const comment = commentToSQL({
+      keyword: 'comment',
+      value: { type: 'string', value: '123' },
+      symbol: '=',
+    })
     expect(comment).to.equal("COMMENT = '123'")
   })
 
   it('should support default back quote', () => {
-    setParserOpt({"database": "default"})
+    setParserOpt({ database: 'default' })
     expect(identifierToSql('db')).to.be.equal('`db`')
     setParserOpt({})
     expect(identifierToSql('db')).to.be.equal('`db`')
@@ -48,25 +52,27 @@ describe('util function test', () => {
 
   it('should support columnIdentifierToSql without ident', () => {
     expect(columnIdentifierToSql()).to.be.undefined
-    setParserOpt({"database": "db2"})
-    expect(columnIdentifierToSql("id")).to.be.equal('"id"')
+    setParserOpt({ database: 'db2' })
+    expect(columnIdentifierToSql('id')).to.be.equal('"id"')
   })
 
   it('should support trim query option', () => {
     const opt = {
-      "database": "mysql",
-      "parseOptions": {
-        "includeLocations": false
+      database: 'mysql',
+      parseOptions: {
+        includeLocations: false,
       },
-      "trimQuery": false
+      trimQuery: false,
     }
-    const sql = "select id from tableName "
+    const sql = 'select id from tableName '
     const ast = parser.astify(sql, opt)
     expect(parser.sqlify(ast, opt)).to.be.equal('SELECT `id` FROM `tableName`')
   })
 
   it('should sqlify backticks_quote_string', () => {
-    expect(literalToSQL({ type: 'backticks_quote_string', parentheses: true , value: "abc" })).to.equal('(`abc`)')
+    expect(
+      literalToSQL({ type: 'backticks_quote_string', parentheses: true, value: 'abc' })
+    ).to.equal('(`abc`)')
   })
 })
 

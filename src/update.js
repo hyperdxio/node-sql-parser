@@ -47,7 +47,4 @@ function updateToSQL(stmt) {
   return clauses.filter(hasVal).join(' ')
 }
 
-export {
-  updateToSQL,
-  setToSQL,
-}
+export { updateToSQL, setToSQL }

@@ -11,10 +11,9 @@ function analyzeToSQL(stmt) {
 
 function attachToSQL(stmt) {
   const { type, database, expr, as, schema } = stmt
-  return [toUpper(type), toUpper(database), exprToSQL(expr), toUpper(as), identifierToSql(schema)].filter(hasVal).join(' ')
+  return [toUpper(type), toUpper(database), exprToSQL(expr), toUpper(as), identifierToSql(schema)]
+    .filter(hasVal)
+    .join(' ')
 }
 
-export {
-  attachToSQL,
-  analyzeToSQL,
-}
+export { attachToSQL, analyzeToSQL }

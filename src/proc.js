@@ -17,7 +17,4 @@ function procToSQL(expr) {
   }
 }
 
-export {
-  procToSQL,
-  returnToSQL,
-}
+export { procToSQL, returnToSQL }

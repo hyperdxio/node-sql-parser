@@ -21,6 +21,4 @@ function deleteToSQL(stmt) {
   return clauses.filter(hasVal).join(' ')
 }
 
-export {
-  deleteToSQL,
-}
+export { deleteToSQL }

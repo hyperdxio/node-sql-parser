@@ -6,7 +6,9 @@ function commentOptionToSQL(stmt) {
   switch (type) {
     case 'table':
     case 'view':
-      const fullTableName = [identifierToSql(name.db), identifierToSql(name.table)].filter(hasVal).join('.')
+      const fullTableName = [identifierToSql(name.db), identifierToSql(name.table)]
+        .filter(hasVal)
+        .join('.')
       return `${toUpper(type)} ${fullTableName}`
     case 'column':
       return `COLUMN ${columnRefToSQL(name)}`
@@ -31,6 +33,4 @@ function commentOnToSQL(stmt) {
   return result.filter(hasVal).join(' ')
 }
 
-export {
-  commentOnToSQL,
-}
+export { commentOnToSQL }

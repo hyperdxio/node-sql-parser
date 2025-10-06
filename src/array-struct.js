@@ -3,23 +3,20 @@ import { exprToSQL } from './expr'
 import { arrayStructTypeToSQL, hasVal, toUpper } from './util'
 
 function arrayExprListToSQL(expr) {
-  const {
-    array_path: arrayPath,
-    brackets,
-    expr_list: exprList,
-    parentheses,
-  } = expr
+  const { array_path: arrayPath, brackets, expr_list: exprList, parentheses } = expr
   if (!exprList) return `[${columnsToSQL(arrayPath)}]`
-  const result = Array.isArray(exprList) ? exprList.map(col => `(${columnsToSQL(col)})`).filter(hasVal).join(', ') : exprToSQL(exprList)
+  const result = Array.isArray(exprList)
+    ? exprList
+        .map(col => `(${columnsToSQL(col)})`)
+        .filter(hasVal)
+        .join(', ')
+    : exprToSQL(exprList)
   if (brackets) return `[${result}]`
   return parentheses ? `(${result})` : result
 }
 
 function arrayStructValueToSQL(expr) {
-  const {
-    expr_list: exprList,
-    type,
-  } = expr
+  const { expr_list: exprList, type } = expr
   switch (toUpper(type)) {
     case 'STRUCT':
     case 'ROW':
@@ -42,7 +39,4 @@ function arrayStructExprToSQL(expr) {
   return result.filter(hasVal).join('')
 }
 
-export {
-  arrayStructExprToSQL,
-  arrayStructValueToSQL,
-}
+export { arrayStructExprToSQL, arrayStructValueToSQL }

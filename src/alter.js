@@ -9,7 +9,17 @@ import { dataTypeToSQL, hasVal, toUpper, identifierToSql, literalToSQL } from '.
 function alterExprPartition(action, expr) {
   switch (action) {
     case 'add':
-      const sql = expr.map(({ name, value }) => ['PARTITION', literalToSQL(name), 'VALUES', toUpper(value.type), `(${literalToSQL(value.expr)})`].join(' ')).join(', ')
+      const sql = expr
+        .map(({ name, value }) =>
+          [
+            'PARTITION',
+            literalToSQL(name),
+            'VALUES',
+            toUpper(value.type),
+            `(${literalToSQL(value.expr)})`,
+          ].join(' ')
+        )
+        .join(', ')
       return `(${sql})`
     default:
       return columnsToSQL(expr)
@@ -20,7 +30,8 @@ function alterExprToSQL(expr) {
   const {
     action,
     create_definitions: createDefinition,
-    if_not_exists: ifNotExists, keyword,
+    if_not_exists: ifNotExists,
+    keyword,
     if_exists: ifExists,
     old_column: oldColumn,
     prefix,
@@ -88,7 +99,14 @@ function alterTableToSQL(stmt) {
   const action = toUpper(type)
   const tableName = tablesToSQL(table)
   const exprList = expr.map(exprToSQL)
-  const result = [action, 'TABLE', toUpper(if_exists), literalToSQL(prefix), tableName, exprList.join(', ')]
+  const result = [
+    action,
+    'TABLE',
+    toUpper(if_exists),
+    literalToSQL(prefix),
+    tableName,
+    exprList.join(', '),
+  ]
   return result.filter(hasVal).join(' ')
 }
 
@@ -104,7 +122,8 @@ function alterViewToSQL(stmt) {
   return result.filter(hasVal).join(' ')
 }
 function alterArgsToSQL(arg) {
-  const defaultSQL = arg.default && [toUpper(arg.default.keyword), exprToSQL(arg.default.value)].join(' ')
+  const defaultSQL =
+    arg.default && [toUpper(arg.default.keyword), exprToSQL(arg.default.value)].join(' ')
   return [toUpper(arg.mode), arg.name, dataTypeToSQL(arg.type), defaultSQL].filter(hasVal).join(' ')
 }
 
@@ -133,7 +152,9 @@ function alterFunctionToSQL(stmt) {
     [
       [identifierToSql(name.schema), identifierToSql(name.name)].filter(hasVal).join('.'),
       args && `(${args.expr ? args.expr.map(alterArgsToSQL).join(', ') : ''})`,
-    ].filter(hasVal).join(''),
+    ]
+      .filter(hasVal)
+      .join(''),
     alterExprToSQL(expr),
   ]
   return result.filter(hasVal).join(' ')
@@ -148,7 +169,9 @@ function alterAggregateToSQL(stmt) {
     [
       [identifierToSql(name.schema), identifierToSql(name.name)].filter(hasVal).join('.'),
       `(${argsExpr.map(alterArgsToSQL).join(', ')}${orderby ? [' ORDER', 'BY', orderby.map(alterArgsToSQL).join(', ')].join(' ') : ''})`,
-    ].filter(hasVal).join(''),
+    ]
+      .filter(hasVal)
+      .join(''),
     alterExprToSQL(expr),
   ]
   return result.filter(hasVal).join(' ')
@@ -184,8 +207,4 @@ function alterToSQL(stmt) {
   }
 }
 
-export {
-  alterArgsToSQL,
-  alterToSQL,
-  alterExprToSQL,
-}
+export { alterArgsToSQL, alterToSQL, alterExprToSQL }

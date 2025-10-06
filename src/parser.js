@@ -28,17 +28,24 @@ class Parser {
   }
 
   parse(sql, opt = DEFAULT_OPT) {
-    const { database = (PARSER_NAME || 'mysql') } = opt
+    const { database = PARSER_NAME || 'mysql' } = opt
     setParserOpt(opt)
     const typeCase = database.toLowerCase()
-    if (parsers[typeCase]) return parsers[typeCase](opt.trimQuery === false ? sql : sql.trim(), opt.parseOptions || DEFAULT_OPT.parseOptions)
+    if (parsers[typeCase]) {
+      return parsers[typeCase](
+        opt.trimQuery === false ? sql : sql.trim(),
+        opt.parseOptions || DEFAULT_OPT.parseOptions
+      )
+    }
     throw new Error(`${database} is not supported currently`)
   }
 
   whiteListCheck(sql, whiteList, opt = DEFAULT_OPT) {
     if (!whiteList || whiteList.length === 0) return
     const { type = 'table' } = opt
-    if (!this[`${type}List`] || typeof this[`${type}List`] !== 'function') throw new Error(`${type} is not valid check mode`)
+    if (!this[`${type}List`] || typeof this[`${type}List`] !== 'function') {
+      throw new Error(`${type} is not valid check mode`)
+    }
     const checkFun = this[`${type}List`].bind(this)
     const authorityList = checkFun(sql, opt)
     let hasAuthority = true
@@ -58,7 +65,11 @@ class Parser {
         break
       }
     }
-    if (!hasAuthority) throw new Error(`authority = '${denyInfo}' is required in ${type} whiteList to execute SQL = '${sql}'`)
+    if (!hasAuthority) {
+      throw new Error(
+        `authority = '${denyInfo}' is required in ${type} whiteList to execute SQL = '${sql}'`
+      )
+    }
   }
 
   tableList(sql, opt) {

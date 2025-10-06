@@ -11,12 +11,7 @@ function windowFrameExprToSQL(windowFrameExpr) {
   return exprToSQL(windowFrameExpr)
 }
 function windowSpecificationToSQL(windowSpec) {
-  const {
-    name,
-    partitionby,
-    orderby,
-    window_frame_clause: windowFrame,
-  } = windowSpec
+  const { name, partitionby, orderby, window_frame_clause: windowFrame } = windowSpec
   const result = [
     name,
     orderOrPartitionByToSQL(partitionby, 'partition by'),

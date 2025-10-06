@@ -14,11 +14,11 @@ import { collateToSQL } from './collate'
 // }
 
 const DEFAULT_OPT = {
-  database     : PARSER_NAME || 'mysql',
-  type         : 'table',
-  trimQuery    : true,
-  parseOptions : {
-    includeLocations : false,
+  database: PARSER_NAME || 'mysql',
+  type: 'table',
+  trimQuery: true,
+  parseOptions: {
+    includeLocations: false,
   },
 }
 
@@ -66,8 +66,8 @@ function createBinaryExpr(operator, left, right) {
   expr.left = left.type ? left : createValueExpr(left)
   if (operator === 'BETWEEN' || operator === 'NOT BETWEEN') {
     expr.right = {
-      type  : 'expr_list',
-      value : [createValueExpr(right[0]), createValueExpr(right[1])],
+      type: 'expr_list',
+      value: [createValueExpr(right[0]), createValueExpr(right[1])],
     }
     return expr
   }
@@ -90,8 +90,12 @@ function replaceParamsInner(ast, keys) {
     })
     .forEach(key => {
       const expr = ast[key]
-      if (!(typeof expr === 'object' && expr.type === 'param')) return replaceParamsInner(expr, keys)
-      if (typeof keys[expr.value] === 'undefined') throw new Error(`no value for parameter :${expr.value} found`)
+      if (!(typeof expr === 'object' && expr.type === 'param')) {
+        return replaceParamsInner(expr, keys)
+      }
+      if (typeof keys[expr.value] === 'undefined') {
+        throw new Error(`no value for parameter :${expr.value} found`)
+      }
       ast[key] = createValueExpr(keys[expr.value])
       return null
     })
@@ -270,7 +274,11 @@ function literalToSQL(literal) {
 function commonTypeValue(opt) {
   if (!opt) return []
   const { type, symbol, value } = opt
-  return [type.toUpperCase(), symbol, typeof value === 'string' ? value.toUpperCase() : literalToSQL(value)].filter(hasVal)
+  return [
+    type.toUpperCase(),
+    symbol,
+    typeof value === 'string' ? value.toUpperCase() : literalToSQL(value),
+  ].filter(hasVal)
 }
 
 function replaceParams(ast, params) {
@@ -281,12 +289,14 @@ function onPartitionsToSQL(expr) {
   const { type, partitions } = expr
   const result = [
     toUpper(type),
-    `(${partitions.map(partition => {
-      const { type: partitionType } = partition
-      if (!(partitionType === 'range')) return literalToSQL(partition)
-      const { start, end, symbol } = partition
-      return `${literalToSQL(start)} ${toUpper(symbol)} ${literalToSQL(end)}`
-    }).join(', ')})`,
+    `(${partitions
+      .map(partition => {
+        const { type: partitionType } = partition
+        if (!(partitionType === 'range')) return literalToSQL(partition)
+        const { start, end, symbol } = partition
+        return `${literalToSQL(start)} ${toUpper(symbol)} ${literalToSQL(end)}`
+      })
+      .join(', ')})`,
   ]
   return result.join(' ')
 }
@@ -307,13 +317,15 @@ function arrayStructTypeToSQL(expr) {
   const dataTypeUpper = toUpper(dataType)
   const isNotArrayOrStruct = dataTypeUpper !== 'ARRAY' && dataTypeUpper !== 'STRUCT'
   if (isNotArrayOrStruct) return dataTypeUpper
-  const result = definition && definition.map(field => {
-    const {
-      field_name: fieldName, field_type: fieldType,
-    } = field
-    const fieldResult = [fieldName, arrayStructTypeToSQL(fieldType)]
-    return fieldResult.filter(hasVal).join(' ')
-  }).join(', ')
+  const result =
+    definition &&
+    definition
+      .map(field => {
+        const { field_name: fieldName, field_type: fieldType } = field
+        const fieldResult = [fieldName, arrayStructTypeToSQL(fieldType)]
+        return fieldResult.filter(hasVal).join(' ')
+      })
+      .join(', ')
   return anglebracket ? `${dataTypeUpper}<${result}>` : `${dataTypeUpper} ${result}`
 }
 
@@ -328,24 +340,23 @@ function commentToSQL(comment) {
 }
 
 function triggerEventToSQL(events) {
-  return events.map(event => {
-    const { keyword: eventKw, args } = event
-    const result = [toUpper(eventKw)]
-    if (args) {
-      const { keyword: kwArgs, columns } = args
-      result.push(toUpper(kwArgs), columns.map(columnRefToSQL).join(', '))
-    }
-    return result.join(' ')
-  }).join(' OR ')
+  return events
+    .map(event => {
+      const { keyword: eventKw, args } = event
+      const result = [toUpper(eventKw)]
+      if (args) {
+        const { keyword: kwArgs, columns } = args
+        result.push(toUpper(kwArgs), columns.map(columnRefToSQL).join(', '))
+      }
+      return result.join(' ')
+    })
+    .join(' OR ')
 }
 
 function returningToSQL(returning) {
   if (!returning) return ''
   const { columns } = returning
-  return [
-    'RETURNING',
-    columns.map(columnToSQL).filter(hasVal).join(', '),
-  ].join(' ')
+  return ['RETURNING', columns.map(columnToSQL).filter(hasVal).join(', ')].join(' ')
 }
 
 function commonKeywordArgsToSQL(kwArgs) {
@@ -376,10 +387,29 @@ function columnOrderListToSQL(columnOrderList) {
 }
 
 export {
-  arrayStructTypeToSQL, autoIncrementToSQL,
-  columnOrderListToSQL, commonKeywordArgsToSQL, commonOptionConnector,
-  connector, commonTypeValue,commentToSQL, createBinaryExpr,
-  createValueExpr, dataTypeToSQL, DEFAULT_OPT, escape, literalToSQL, columnIdentifierToSql,
-  getParserOpt, identifierToSql, onPartitionsToSQL, replaceParams, returningToSQL,
-  hasVal, setParserOpt, toUpper, topToSQL, triggerEventToSQL,
+  arrayStructTypeToSQL,
+  autoIncrementToSQL,
+  columnOrderListToSQL,
+  commonKeywordArgsToSQL,
+  commonOptionConnector,
+  connector,
+  commonTypeValue,
+  commentToSQL,
+  createBinaryExpr,
+  createValueExpr,
+  dataTypeToSQL,
+  DEFAULT_OPT,
+  escape,
+  literalToSQL,
+  columnIdentifierToSql,
+  getParserOpt,
+  identifierToSql,
+  onPartitionsToSQL,
+  replaceParams,
+  returningToSQL,
+  hasVal,
+  setParserOpt,
+  toUpper,
+  topToSQL,
+  triggerEventToSQL,
 }

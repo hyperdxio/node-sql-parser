@@ -26,7 +26,9 @@ function constraintDefinitionToSQL(constraintDefinition) {
   constraintSQL.push(toUpper(keyword))
   constraintSQL.push(identifierToSql(constraint))
   let constraintTypeStr = toUpper(constraintType)
-  if (database.toLowerCase() === 'sqlite' && constraintTypeStr === 'UNIQUE KEY') constraintTypeStr = 'UNIQUE'
+  if (database.toLowerCase() === 'sqlite' && constraintTypeStr === 'UNIQUE KEY') {
+    constraintTypeStr = 'UNIQUE'
+  }
   constraintSQL.push(constraintTypeStr)
   constraintSQL.push(database.toLowerCase() !== 'sqlite' && identifierToSql(index))
   constraintSQL.push(...indexTypeAndOptionToSQL(constraintDefinition))
@@ -37,6 +39,4 @@ function constraintDefinitionToSQL(constraintDefinition) {
   return constraintSQL.filter(hasVal).join(' ')
 }
 
-export {
-  constraintDefinitionToSQL,
-}
+export { constraintDefinitionToSQL }

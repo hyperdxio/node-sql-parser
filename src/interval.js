@@ -7,6 +7,4 @@ function intervalToSQL(intervalExpr) {
   return result.filter(hasVal).join(' ')
 }
 
-export {
-  intervalToSQL,
-}
+export { intervalToSQL }
