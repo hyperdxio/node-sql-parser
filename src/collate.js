@@ -3,7 +3,10 @@ import { hasVal, literalToSQL, toUpper } from './util'
 
 function collateToSQL(stmt) {
   if (!stmt) return
-  const { keyword, collate: { name, symbol, value } } = stmt
+  const {
+    keyword,
+    collate: { name, symbol, value },
+  } = stmt
   const result = [toUpper(keyword)]
   if (!value) result.push(symbol)
   result.push(Array.isArray(name) ? name.map(literalToSQL).join('.') : literalToSQL(name))
@@ -12,6 +15,4 @@ function collateToSQL(stmt) {
   return result.filter(hasVal).join(' ')
 }
 
-export {
-  collateToSQL,
-}
+export { collateToSQL }

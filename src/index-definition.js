@@ -1,10 +1,4 @@
-import {
-  literalToSQL,
-  toUpper,
-  hasVal,
-  commentToSQL,
-  onPartitionsToSQL,
-} from './util'
+import { literalToSQL, toUpper, hasVal, commentToSQL, onPartitionsToSQL } from './util'
 import { exprToSQL } from './expr'
 
 function indexTypeToSQL(indexType) {
@@ -60,12 +54,16 @@ function indexTypeAndOptionToSQL(indexDefinition) {
     index_type: indexType,
     index_options: indexOptions = [],
     definition,
-    on, with: withExpr,
+    on,
+    with: withExpr,
   } = indexDefinition
   const dataType = []
   dataType.push(...indexTypeToSQL(indexType))
   if (definition && definition.length) {
-    const definitionSQL = toUpper(constraintType) === 'CHECK' ? `(${exprToSQL(definition[0])})` : `(${definition.map(col => exprToSQL(col)).join(', ')})`
+    const definitionSQL =
+      toUpper(constraintType) === 'CHECK'
+        ? `(${exprToSQL(definition[0])})`
+        : `(${definition.map(col => exprToSQL(col)).join(', ')})`
     dataType.push(definitionSQL)
   }
   dataType.push(indexOptionListToSQL(indexOptions).join(' '))

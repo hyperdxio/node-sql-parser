@@ -18,6 +18,4 @@ function execToSQL(stmt) {
   return result.filter(hasVal).join(' ')
 }
 
-export {
-  execToSQL,
-}
+export { execToSQL }

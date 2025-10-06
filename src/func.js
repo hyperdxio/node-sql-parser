@@ -28,17 +28,36 @@ function arrayDimensionToSymbol(target) {
 }
 
 function castToSQL(expr) {
-  const { target: targets, expr: expression, keyword, symbol, as: alias, offset, parentheses: outParentheses } = expr
+  const {
+    target: targets,
+    expr: expression,
+    keyword,
+    symbol,
+    as: alias,
+    offset,
+    parentheses: outParentheses,
+  } = expr
   let prefix = columnOffsetToSQL({ expr: expression, offset })
   const result = []
   for (let i = 0, len = targets.length; i < len; ++i) {
     const target = targets[i]
-    const { angle_brackets: angleBrackets, length, dataType, parentheses, quoted, scale, suffix: dataTypeSuffix, expr: targetExpr } = target
+    const {
+      angle_brackets: angleBrackets,
+      length,
+      dataType,
+      parentheses,
+      quoted,
+      scale,
+      suffix: dataTypeSuffix,
+      expr: targetExpr,
+    } = target
     let str = targetExpr ? exprToSQL(targetExpr) : ''
     if (length != null) str = scale ? `${length}, ${scale}` : length
     if (parentheses) str = `(${str})`
     if (angleBrackets) str = `<${str}>`
-    if (dataTypeSuffix && dataTypeSuffix.length) str += ` ${dataTypeSuffix.map(literalToSQL).join(' ')}`
+    if (dataTypeSuffix && dataTypeSuffix.length) {
+      str += ` ${dataTypeSuffix.map(literalToSQL).join(' ')}`
+    }
     let symbolChar = '::'
     let suffix = ''
     const targetResult = []
@@ -60,7 +79,12 @@ function castToSQL(expr) {
 function extractFunToSQL(stmt) {
   const { args, type } = stmt
   const { field, cast_type: castType, source } = args
-  const result = [`${toUpper(type)}(${toUpper(field)}`, 'FROM', toUpper(castType), exprToSQL(source)]
+  const result = [
+    `${toUpper(type)}(${toUpper(field)}`,
+    'FROM',
+    toUpper(castType),
+    exprToSQL(source),
+  ]
   return `${result.filter(hasVal).join(' ')})`
 }
 
@@ -82,7 +106,10 @@ function jsonObjectArgToSQL(argExpr) {
 function flattenFunToSQL(stmt) {
   const { args, type } = stmt
   const keys = ['input', 'path', 'outer', 'recursive', 'mode']
-  const argsStr = keys.map(key => flattenArgToSQL(args[key])).filter(hasVal).join(', ')
+  const argsStr = keys
+    .map(key => flattenArgToSQL(args[key]))
+    .filter(hasVal)
+    .join(', ')
   return `${toUpper(type)}(${argsStr})`
 }
 
@@ -94,15 +121,28 @@ function funcArgToSQL(argExpr) {
 function withinGroupToSQL(stmt) {
   if (!stmt) return ''
   const { type, keyword, orderby } = stmt
-  return [toUpper(type), toUpper(keyword), `(${orderOrPartitionByToSQL(orderby, 'order by')})`].filter(hasVal).join(' ')
+  return [toUpper(type), toUpper(keyword), `(${orderOrPartitionByToSQL(orderby, 'order by')})`]
+    .filter(hasVal)
+    .join(' ')
 }
 
 function funcToSQL(expr) {
-  const { args, array_index, name, args_parentheses, parentheses, within_group: withinGroup, over, suffix } = expr
+  const {
+    args,
+    array_index,
+    name,
+    args_parentheses,
+    parentheses,
+    within_group: withinGroup,
+    over,
+    suffix,
+  } = expr
   const overStr = overToSQL(over)
   const withinGroupStr = withinGroupToSQL(withinGroup)
   const suffixStr = exprToSQL(suffix)
-  const funcName = [literalToSQL(name.schema), name.name.map(literalToSQL).join('.')].filter(hasVal).join('.')
+  const funcName = [literalToSQL(name.schema), name.name.map(literalToSQL).join('.')]
+    .filter(hasVal)
+    .join('.')
   if (!args) return [funcName, withinGroupStr, overStr].filter(hasVal).join(' ')
   let separator = expr.separator || ', '
   if (toUpper(funcName) === 'TRIM') separator = ' '
@@ -126,7 +166,9 @@ function funcToSQL(expr) {
 
 function tablefuncFunToSQL(expr) {
   const { as, name, args } = expr
-  const funcName = [literalToSQL(name.schema), name.name.map(literalToSQL).join('.')].filter(hasVal).join('.')
+  const funcName = [literalToSQL(name.schema), name.name.map(literalToSQL).join('.')]
+    .filter(hasVal)
+    .join('.')
   const result = [`${funcName}(${exprToSQL(args).join(', ')})`, 'AS', funcToSQL(as)]
   return result.join(' ')
 }

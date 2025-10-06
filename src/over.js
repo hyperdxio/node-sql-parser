@@ -14,11 +14,15 @@ function overToSQL(over) {
     return onUpdate
   }
   if (over.partitionby) {
-    return ['OVER', `(${orderOrPartitionByToSQL(over.partitionby, 'partition by')}`, `${orderOrPartitionByToSQL(over.orderby, 'order by')})`].filter(hasVal).join(' ')
+    return [
+      'OVER',
+      `(${orderOrPartitionByToSQL(over.partitionby, 'partition by')}`,
+      `${orderOrPartitionByToSQL(over.orderby, 'order by')})`,
+    ]
+      .filter(hasVal)
+      .join(' ')
   }
   throw new Error('unknown over type')
 }
 
-export {
-  overToSQL,
-}
+export { overToSQL }

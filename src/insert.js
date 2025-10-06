@@ -1,7 +1,14 @@
 import { tablesToSQL } from './tables'
 import { exprToSQL } from './expr'
 import { columnRefToSQL } from './column'
-import { identifierToSql, commonOptionConnector, hasVal, toUpper, returningToSQL, literalToSQL } from './util'
+import {
+  identifierToSql,
+  commonOptionConnector,
+  hasVal,
+  toUpper,
+  returningToSQL,
+  literalToSQL,
+} from './util'
 import { unionToSQL } from './union'
 import { setToSQL } from './update'
 
@@ -51,7 +58,11 @@ function conflictActionToSQL(conflictAction) {
       result.push(literalToSQL(expr))
       break
     case 'update':
-      result.push('UPDATE', commonOptionConnector('SET', setToSQL, expr.set), commonOptionConnector('WHERE', exprToSQL, expr.where))
+      result.push(
+        'UPDATE',
+        commonOptionConnector('SET', setToSQL, expr.set),
+        commonOptionConnector('WHERE', exprToSQL, expr.where)
+      )
       break
   }
   return result.filter(hasVal).join(' ')
@@ -80,9 +91,17 @@ function insertToSQL(stmt) {
     set,
   } = stmt
   const { keyword, set: duplicateSet } = onDuplicateUpdate || {}
-  const clauses = [toUpper(type), orExpr.map(literalToSQL).join(' '), toUpper(prefix), tablesToSQL(table), partitionToSQL(partition)]
+  const clauses = [
+    toUpper(type),
+    orExpr.map(literalToSQL).join(' '),
+    toUpper(prefix),
+    tablesToSQL(table),
+    partitionToSQL(partition),
+  ]
   if (Array.isArray(columns)) clauses.push(`(${columns.map(literalToSQL).join(', ')})`)
-  clauses.push(commonOptionConnector(values && values.type === 'values' ? 'VALUES' : '', valuesToSQL, values))
+  clauses.push(
+    commonOptionConnector(values && values.type === 'values' ? 'VALUES' : '', valuesToSQL, values)
+  )
   clauses.push(commonOptionConnector('ON CONFLICT', conflictToSQL, conflict))
   clauses.push(commonOptionConnector('SET', setToSQL, set))
   clauses.push(commonOptionConnector('WHERE', exprToSQL, where))
@@ -91,9 +110,4 @@ function insertToSQL(stmt) {
   return clauses.filter(hasVal).join(' ')
 }
 
-export {
-  conflictToSQL,
-  insertToSQL,
-  partitionToSQL,
-  valuesToSQL,
-}
+export { conflictToSQL, insertToSQL, partitionToSQL, valuesToSQL }

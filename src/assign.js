@@ -10,6 +10,4 @@ function assignToSQL(expr) {
   return [leftVar, toUpper(symbol), rightVal].filter(hasVal).join(' ')
 }
 
-export {
-  assignToSQL,
-}
+export { assignToSQL }

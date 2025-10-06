@@ -6,6 +6,4 @@ function explainToSQL(stmt) {
   return [toUpper(type), selectToSQL(expr)].join(' ')
 }
 
-export {
-  explainToSQL,
-}
+export { explainToSQL }

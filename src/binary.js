@@ -24,12 +24,14 @@ function binaryToSQL(expr) {
     if (!isBetween) rstr = `(${rstr.join(', ')})`
   }
   const escape = expr.right.escape || {}
-  const leftPart = Array.isArray(expr.left) ? expr.left.map(exprToSQL).join(', ') : exprToSQL(expr.left)
-  const str = [leftPart, operator, rstr, toUpper(escape.type), exprToSQL(escape.value)].filter(hasVal).join(operator === '.' ? '' : ' ')
+  const leftPart = Array.isArray(expr.left)
+    ? expr.left.map(exprToSQL).join(', ')
+    : exprToSQL(expr.left)
+  const str = [leftPart, operator, rstr, toUpper(escape.type), exprToSQL(escape.value)]
+    .filter(hasVal)
+    .join(operator === '.' ? '' : ' ')
   const result = [expr.parentheses ? `(${str})` : str]
   return result.join(' ')
 }
 
-export {
-  binaryToSQL,
-}
+export { binaryToSQL }

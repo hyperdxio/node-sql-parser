@@ -16,6 +16,4 @@ function caseToSQL(expr) {
   return parentheses ? `(${res.join(' ')})` : res.join(' ')
 }
 
-export {
-  caseToSQL,
-}
+export { caseToSQL }
